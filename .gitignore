@@ -48,3 +48,6 @@ postman/
 .coverage.*
 htmlcov/
 .pytest_cache/
+
+# Generated scanner reports
+/scanner/reports/

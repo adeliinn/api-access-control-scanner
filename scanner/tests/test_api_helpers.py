@@ -23,12 +23,12 @@ def test_load_config(tmp_path):
         encoding="utf-8",
     )
 
-    with patch("scanner.main.CONFIG_PATH", config_file):
+    with patch("scanner.config_loader.CONFIG_PATH", config_file):
         assert load_config() == expected
 
 
 def test_api_connection_success():
-    with patch("scanner.main.urlopen") as mock:
+    with patch("scanner.http_client.urlopen") as mock:
         response = mock.return_value.__enter__.return_value
         response.status = 200
 
@@ -43,7 +43,7 @@ def test_api_connection_http_error():
         401, "Unauthorized", None, None
     )
 
-    with patch("scanner.main.urlopen", side_effect=error):
+    with patch("scanner.http_client.urlopen", side_effect=error):
         assert check_api_connection(
             "http://localhost:8000"
         ) == 401
@@ -51,7 +51,7 @@ def test_api_connection_http_error():
 
 def test_api_connection_failure():
     with patch(
-        "scanner.main.urlopen",
+        "scanner.http_client.urlopen",
         side_effect=URLError("Connection refused"),
     ):
         assert check_api_connection(
@@ -68,7 +68,7 @@ def test_successful_response(function, args):
     response = BytesIO(b'{"user_id": 1}')
     response.status = 200
 
-    with patch("scanner.main.urlopen") as mock:
+    with patch("scanner.http_client.urlopen") as mock:
         mock.return_value.__enter__.return_value = response
 
         result = function("http://localhost:8000", *args)
@@ -92,7 +92,7 @@ def test_http_error(function, args):
         403, "Forbidden", None, None
     )
 
-    with patch("scanner.main.urlopen", side_effect=error):
+    with patch("scanner.http_client.urlopen", side_effect=error):
         result = function("http://localhost:8000", *args)
 
     assert result == (403, {})
@@ -100,7 +100,7 @@ def test_http_error(function, args):
 
 def test_authentication_connection_failure():
     with patch(
-        "scanner.main.urlopen",
+        "scanner.http_client.urlopen",
         side_effect=URLError("Connection refused"),
     ):
         result = check_user_authentication(

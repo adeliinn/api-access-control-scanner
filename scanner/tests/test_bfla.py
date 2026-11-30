@@ -59,7 +59,7 @@ def test_bfla_classification(
 
     with patch("scanner.main.os.getenv", return_value="mock-token"):
         with patch(
-            "scanner.main.check_function_access",
+            "scanner.detectors.bfla.check_function_access",
             return_value=(status, {}),
         ):
             result = run_bfla_test(
@@ -81,7 +81,7 @@ def test_bfla_missing_token(config):
     }
 
     with patch("scanner.main.os.getenv", return_value=None):
-        with patch("scanner.main.check_function_access") as mock:
+        with patch("scanner.detectors.bfla.check_function_access") as mock:
             result = run_bfla_test(
                 "http://localhost:8000",
                 config,

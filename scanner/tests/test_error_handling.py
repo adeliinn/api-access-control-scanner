@@ -16,7 +16,7 @@ from scanner.main import (
     URLError("Connection refused"),
 ])
 def test_bola_error_handling(error):
-    with patch("scanner.main.urlopen", side_effect=error):
+    with patch("scanner.http_client.urlopen", side_effect=error):
         result = check_order_access(
             "http://localhost:8000",
             "/api/orders/{id}",
@@ -32,7 +32,7 @@ def test_bola_error_handling(error):
     URLError("Connection refused"),
 ])
 def test_bfla_error_handling(error):
-    with patch("scanner.main.urlopen", side_effect=error):
+    with patch("scanner.http_client.urlopen", side_effect=error):
         result = check_function_access(
             "http://localhost:8000",
             "/api/admin/orders"

@@ -1,322 +1,77 @@
-import json
 import os
 from dotenv import load_dotenv
 from pathlib import Path
-from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+
+if __package__:
+    from .config_loader import load_config, load_bfla_config
+    from .http_client import (
+        check_api_connection,
+        check_user_authentication,
+        check_order_access,
+        check_function_access,
+    )
+    from .detectors.bola import run_bola_test
+    from .detectors.bfla import run_bfla_test
+    from .cli import parse_args
+    from .html_reporter import save_html_report
+    from .reporter import (
+        build_report,
+        save_report,
+        build_combined_report,
+    )
+else:
+    from config_loader import load_config, load_bfla_config
+    from http_client import (
+        check_api_connection,
+        check_user_authentication,
+        check_order_access,
+        check_function_access,
+    )
+    from detectors.bola import run_bola_test
+    from detectors.bfla import run_bfla_test
+    from cli import parse_args
+    from html_reporter import save_html_report
+    from reporter import (
+        build_report,
+        save_report,
+        build_combined_report,
+    )
 
 
-CONFIG_PATH = (
-    Path(__file__).resolve().parent
-    / "config"
-    / "bola-test-config.json"
-)
+
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
-def load_config():
-    with CONFIG_PATH.open("r", encoding="utf-8") as file:
-        return json.load(file)
-
-
-def check_api_connection(base_url):
-    url = base_url.rstrip("/") + "/api/user"
-
-    request = Request(
-        url,
-        headers={"Accept": "application/json"},
-        method="GET",
-    )
-
-    try:
-        with urlopen(request, timeout=5) as response:
-            return response.status
-
-    except HTTPError as error:
-        return error.code
-
-    except URLError as error:
-        print(f"Connection error: {error.reason}")
-        return None
-
-
-def check_user_authentication(base_url, token):
-    url = base_url.rstrip("/") + "/api/user"
-
-    request = Request(
-        url,
-        headers={
-            "Accept": "application/json",
-            "Authorization": f"Bearer {token}",
-        },
-        method="GET",
-    )
-
-    try:
-        with urlopen(request, timeout=5) as response:
-            return response.status, json.load(response)
-
-    except HTTPError as error:
-        return error.code, {}
-
-    except URLError as error:
-        print(f"Connection error: {error.reason}")
-        return None, {}
 
 
 
+def main(argv=None):
+    args = parse_args(argv)
 
-def check_order_access(base_url, endpoint, order_id, token=None):
-    url = (
-        base_url.rstrip("/")
-        + endpoint.replace("{id}", str(order_id))
-    )
+    print("=== REST API Access Control Scanner ===")
 
-    headers = {
-    "Accept": "application/json",
-    }
+    bfla_config = None
 
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-
-    request = Request(
-        url,
-        headers=headers,
-        method="GET",
-    )
-
-    try:
-        with urlopen(request, timeout=5) as response:
-            return response.status, json.load(response)
-
-    except HTTPError as error:
-        return error.code, {}
-
-    except URLError as error:
-        print(f"Connection error: {error.reason}")
-        return None, {}
-
-    except json.JSONDecodeError:
-        print("Invalid JSON response from API.")
-        return None, {}
-
-    except TimeoutError:
-        print("Request timeout.")
-        return None, {}
-
-
-
-
-def check_function_access(base_url, endpoint, token=None):
-    url = base_url.rstrip("/") + endpoint
-
-    headers = {
-        "Accept": "application/json",
-    }
-
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-
-    request = Request(
-        url,
-        headers=headers,
-        method="GET",
-    )
-
-    try:
-        with urlopen(request, timeout=5) as response:
-            return response.status, json.load(response)
-
-    except HTTPError as error:
-        return error.code, {}
-
-    except URLError as error:
-        print(f"Connection error: {error.reason}")
-        return None, {}
-
-    except json.JSONDecodeError:
-        print("Invalid JSON response from API.")
-        return None, {}
-
-    except TimeoutError:
-        print("Request timeout.")
-        return None, {}
-
-
-
-
-def run_bola_test(base_url, config, test_case):
-    test_id = test_case["id"]
-    actor = test_case["actor"]
-    resource_owner = test_case["resource_owner"]
-    endpoint_name = test_case["endpoint"]
-
-    if actor == "unauthenticated":
-        actor_config = {"role": "guest"}
-        token = None
-
-    elif actor == "invalid_token":
-        actor_config = {"role": "guest"}
-        token = "invalid-test-token"
-
+    if args.mode == "bfla":
+        config = load_bfla_config()
+        bfla_config = config
     else:
-        actor_config = config["users"][actor]
-        token = os.getenv(actor_config["token_env"])
+        config = load_config()
 
-    if actor != "unauthenticated" and not token:
-            print(f"[FAIL] {test_id}: Token for {actor} is missing.")
+        if args.mode == "all":
+            bfla_config = load_bfla_config()
 
-            return {
-                "test_id": test_id,
-                "actor": actor,
-                "resource_owner": resource_owner,
-                "order_id": None,
-                "endpoint": endpoint_name,
-                "expected_status": test_case["expected_status"],
-                "actual_status": None,
-                "result": "FAIL",
-                "error": "Authentication token is missing",
-            }
-
-    order_id = config["resources"][f"{resource_owner}_order_id"]
-    endpoint = config["endpoints"][endpoint_name]
-
-    status, data = check_order_access(
-        base_url,
-        endpoint,
-        order_id,
-        token,
-    )
-
-
-    expected_status = test_case["expected_status"]
-    expected_owner_id = config["users"][resource_owner]["user_id"]
-
-    if status is None:
-        result = "FAIL"
-
-    elif (
-        actor != resource_owner
-        and actor_config["role"] != "admin"
-        and status == 200
-        and isinstance(data, dict)
-        and data.get("user_id") == expected_owner_id
-    ):
-        result = "VULNERABLE"
-
-    elif status != expected_status:
-        result = "FAIL"
-
-    elif status == 200 and (
-        not isinstance(data, dict)
-        or data.get("user_id") != expected_owner_id
-    ):
-        result = "FAIL"
-
-    else:
-        result = "PASS"
-
-    print(
-        f"[{result}] {test_id}: "
-        f"{actor} -> {resource_owner}'s order "
-        f"(ID {order_id}), endpoint={endpoint_name}, "
-        f"HTTP {status}, expected {expected_status}"
-    )
-
-    return {
-        "test_id": test_id,
-        "actor": actor,
-        "resource_owner": resource_owner,
-        "order_id": order_id,
-        "endpoint": endpoint_name,
-        "expected_status": expected_status,
-        "actual_status": status,
-        "result": result,
-    }
-
-
-
-
-
-def run_bfla_test(base_url, config, test_case):
-    test_id = test_case["id"]
-    actor = test_case["actor"]
-    endpoint_name = test_case["endpoint"]
-    expected_status = test_case["expected_status"]
-
-    endpoint = config["endpoints"][endpoint_name]
-
-    if actor == "unauthenticated":
-        token = None
-        actor_role = None
-
-    elif actor == "invalid_token":
-        token = "invalid-test-token"
-        actor_role = None
-
-    else:
-        actor_config = config["users"][actor]
-        actor_role = actor_config["role"]
-        token = os.getenv(actor_config["token_env"])
-
-        if not token:
-            print(f"[FAIL] {test_id}: Token for {actor} is missing.")
-
-            return {
-                "test_id": test_id,
-                "actor": actor,
-                "endpoint": endpoint_name,
-                "expected_status": expected_status,
-                "actual_status": None,
-                "result": "FAIL",
-                "error": "Authentication token is missing",
-            }
-
-    status, data = check_function_access(
-        base_url,
-        endpoint,
-        token,
-    )
-
-    if (
-        actor_role == "user"
-        and status == 200
-    ):
-        result = "VULNERABLE"
-
-    elif status == expected_status:
-        result = "PASS"
-
-    else:
-        result = "FAIL"
-
-    print(
-        f"[{result}] {test_id}: "
-        f"{actor} -> {endpoint_name}, "
-        f"HTTP {status}, expected {expected_status}"
-    )
-
-    return {
-        "test_id": test_id,
-        "actor": actor,
-        "endpoint": endpoint_name,
-        "expected_status": expected_status,
-        "actual_status": status,
-        "result": result,
-    }
-
-
-
-
-
-def main():
-    print("=== BOLA Scanner ===")
-
-    config = load_config()
     base_url = config["base_url"]
 
     print(f"Target API: {base_url}")
-    print(f"Loaded test cases: {len(config['test_cases'])}")
+    print(f"Scan mode: {args.mode.upper()}")
+
+    total_tests = len(config["test_cases"])
+
+    if args.mode == "all":
+        total_tests += len(bfla_config["test_cases"])
+
+    print(f"Loaded test cases: {total_tests}")
 
     status = check_api_connection(base_url)
 
@@ -357,64 +112,49 @@ def main():
         else:
             print(f"{username}: HTTP {status}")
 
+    report_dir = args.output_dir
 
-    print("\n=== BOLA Detection Test ===")
+    bola_report = None
+    bfla_report = None
 
-    alice_token = os.getenv("ALICE_TOKEN")
+    if args.mode in ("all", "bola"):
+        bola_report = run_bola_scan(config, report_dir)
 
-    alice_order_id = config["resources"]["alice_order_id"]
-    bob_order_id = config["resources"]["bob_order_id"]
+    if args.mode in ("all", "bfla"):
+        bfla_report = run_bfla_scan(bfla_config, report_dir)
 
-    if alice_token:
-        status, data = check_order_access(
-            base_url,
-            config["endpoints"]["vulnerable"],
-            bob_order_id,
-            alice_token,
+    if bola_report is not None and bfla_report is not None:
+        combined_report = build_combined_report(
+            bola_report,
+            bfla_report,
         )
 
-        if status == 200 and data.get("user_id") == config["users"]["bob"]["user_id"]:
-            print("[VULNERABLE] BOLA detected!")
-            print("Alice accessed Bob's order.")
-            print(f"Order ID: {bob_order_id}")
-
-        elif status == 200:
-            print("[INFO] HTTP 200, but Bob's ownership was not confirmed.")
-
-        else:
-            print(f"[INFO] HTTP {status}. BOLA not confirmed.")
-    else:
-        print("[ERROR] Alice token is missing.")
-
-
-
-    print("\n=== Secure API Verification ===")
-
-    if alice_token:
-        secure_status, secure_data = check_order_access(
-            base_url,
-            config["endpoints"]["secure"],
-            bob_order_id,
-            alice_token,
+        combined_report_path = save_report(
+            combined_report,
+            report_dir,
+            "combined-results.json",
         )
 
-        if secure_status == 403:
-            print("[PROTECTED] Access correctly denied.")
-            print("Alice cannot access Bob's order.")
+        print(
+            f"\nCombined report saved to: "
+            f"{combined_report_path}"
+        )
 
-        elif secure_status == 200:
-            if secure_data.get("user_id") == config["users"]["bob"]["user_id"]:
-                print("[WARNING] Possible BOLA in secure endpoint!")
-            else:
-                print("[INFO] HTTP 200, but Bob's ownership was not confirmed.")
+        html_report_path = save_html_report(
+            combined_report,
+            report_dir,
+        )
 
-        else:
-            print(f"[INFO] Unexpected HTTP status: {secure_status}")
-    else:
-        print("[ERROR] Alice token is missing.")
-
+        print(
+            f"HTML report saved to: "
+            f"{html_report_path}"
+        )
 
 
+
+
+def run_bola_scan(config, report_dir):
+    base_url = config["base_url"]
 
     print("\n=== Automated BOLA Test Cases ===")
 
@@ -453,38 +193,26 @@ def main():
 
 
 
-    report_dir = Path(__file__).resolve().parent / "reports"
-    report_dir.mkdir(parents=True, exist_ok=True)
-
-    report_path = report_dir / "bola-results.json"
-
-    report = {
-        "target": base_url,
-        "total_tests": len(config["test_cases"]),
-        "summary": {
-            "passed": results["PASS"],
-            "failed": results["FAIL"],
-            "bola_findings": results["VULNERABLE"],
-        },
-        "test_results": test_results,
-    }
-
-    with report_path.open("w", encoding="utf-8") as file:
-        json.dump(report, file, indent=4, ensure_ascii=False)
-
-    print(f"\nReport saved to: {report_path}")
-
-
-    print("\n=== Automated BFLA Test Cases ===")
-
-    bfla_config_path = (
-        Path(__file__).resolve().parent
-        / "config"
-        / "bfla-test-config.json"
+    report = build_report(
+        target=base_url,
+        total_tests=len(config["test_cases"]),
+        results=results,
+        test_results=test_results,
+        finding_type="bola",
     )
 
-    with bfla_config_path.open("r", encoding="utf-8") as file:
-        bfla_config = json.load(file)
+    report_path = save_report(
+        report,
+        report_dir,
+        "bola-results.json",
+    )
+
+    print(f"\nReport saved to: {report_path}")
+    return report
+
+
+def run_bfla_scan(bfla_config, report_dir):
+    print("\n=== Automated BFLA Test Cases ===")
 
     bfla_results = {
         "PASS": 0,
@@ -510,29 +238,22 @@ def main():
     print(f"Failed: {bfla_results['FAIL']}")
     print(f"BFLA findings: {bfla_results['VULNERABLE']}")
 
-    bfla_report_path = report_dir / "bfla-results.json"
+    bfla_report = build_report(
+        target=bfla_config["base_url"],
+        total_tests=len(bfla_test_results),
+        results=bfla_results,
+        test_results=bfla_test_results,
+        finding_type="bfla",
+    )
 
-    bfla_report = {
-        "target": bfla_config["base_url"],
-        "total_tests": len(bfla_test_results),
-        "summary": {
-            "passed": bfla_results["PASS"],
-            "failed": bfla_results["FAIL"],
-            "bfla_findings": bfla_results["VULNERABLE"],
-        },
-        "test_results": bfla_test_results,
-    }
-
-    with bfla_report_path.open("w", encoding="utf-8") as file:
-        json.dump(
-            bfla_report,
-            file,
-            indent=4,
-            ensure_ascii=False,
-        )
+    bfla_report_path = save_report(
+        bfla_report,
+        report_dir,
+        "bfla-results.json",
+    )
 
     print(f"\nBFLA report saved to: {bfla_report_path}")
-
+    return bfla_report
 
 
 

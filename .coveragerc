@@ -1,0 +1,9 @@
+[run]
+source = scanner
+omit =
+    */tests/*
+    */.venv/*
+
+[report]
+show_missing = True
+precision = 2

@@ -7,14 +7,17 @@
   },
   "users": {
     "alice": {
+      "user_id": 1,
       "role": "user",
       "token_env": "ALICE_TOKEN"
     },
     "bob": {
+      "user_id": 2,
       "role": "user",
       "token_env": "BOB_TOKEN"
     },
     "admin": {
+      "user_id": 3,
       "role": "admin",
       "token_env": "ADMIN_TOKEN"
     }

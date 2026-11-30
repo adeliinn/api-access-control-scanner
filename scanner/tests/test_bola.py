@@ -70,7 +70,7 @@ def test_bola_classification(
 
     with patch("scanner.main.os.getenv", return_value="mock-token"):
         with patch(
-            "scanner.main.check_order_access",
+            "scanner.detectors.bola.check_order_access",
             return_value=(status, data),
         ):
             result = run_bola_test(
@@ -95,7 +95,7 @@ def test_bola_missing_token(config):
     }
 
     with patch("scanner.main.os.getenv", return_value=None):
-        with patch("scanner.main.check_order_access") as mock:
+        with patch("scanner.detectors.bola.check_order_access") as mock:
             result = run_bola_test(
                 "http://localhost:8000",
                 config,

@@ -49,7 +49,7 @@ def test_main_connection_failure(config, status, message, capsys):
             return_value=status,
         ):
             with patch("scanner.main.run_bola_test") as mock:
-                main()
+                main([])
                 mock.assert_not_called()
 
     assert message in capsys.readouterr().out
@@ -75,18 +75,43 @@ def test_main_reports(config, tmp_path, capsys):
     )
 
     bola_results = [
-        {"test_id": "TEST-01", "result": "PASS"},
-        {"test_id": "TEST-02", "result": "FAIL"},
-        {"test_id": "TEST-03", "result": "VULNERABLE"},
+        {
+            "test_id": "TEST-01",
+            "actor": "alice",
+            "result": "PASS",
+        },
+        {
+            "test_id": "TEST-02",
+            "actor": "bob",
+            "result": "FAIL",
+        },
+        {
+            "test_id": "TEST-03",
+            "actor": "alice",
+            "result": "VULNERABLE",
+        },
     ]
 
     bfla_results = [
-        {"test_id": "BFLA-01", "result": "PASS"},
-        {"test_id": "BFLA-02", "result": "FAIL"},
-        {"test_id": "BFLA-03", "result": "VULNERABLE"},
+        {
+            "test_id": "BFLA-01",
+            "actor": "alice",
+            "result": "PASS",
+        },
+        {
+            "test_id": "BFLA-02",
+            "actor": "bob",
+            "result": "FAIL",
+        },
+        {
+            "test_id": "BFLA-03",
+            "actor": "bob",
+            "result": "VULNERABLE",
+        },
     ]
 
     with patch("scanner.main.__file__", str(tmp_path / "main.py")), \
+         patch("scanner.config_loader.BFLA_CONFIG_PATH", config_path), \
          patch("scanner.main.load_config", return_value=config), \
          patch("scanner.main.check_api_connection", return_value=401), \
          patch("scanner.main.os.getenv", return_value="mock-token"), \
@@ -95,17 +120,12 @@ def test_main_reports(config, tmp_path, capsys):
                    (200, {"id": 1}),
                    (200, {"id": 2}),
                ]), \
-         patch("scanner.main.check_order_access",
-               side_effect=[
-                   (200, {"user_id": 2}),
-                   (403, {}),
-               ]), \
          patch("scanner.main.run_bola_test",
                side_effect=bola_results) as bola_mock, \
          patch("scanner.main.run_bfla_test",
                side_effect=bfla_results) as bfla_mock:
 
-        main()
+        main(["--output-dir", str(tmp_path / "reports")])
 
     assert bola_mock.call_count == 3
     assert bfla_mock.call_count == 3
@@ -131,7 +151,17 @@ def test_main_reports(config, tmp_path, capsys):
         "failed": 1,
         "bola_findings": 1,
     }
-    assert bola_report["test_results"] == bola_results
+    assert bola_report["test_results"] == [
+        bola_results[0],
+        bola_results[1],
+        {
+            **bola_results[2],
+            "likelihood": 4,
+            "impact": 4,
+            "risk_score": 16,
+            "severity": "HIGH",
+        },
+    ]
 
     assert bfla_report["target"] == bfla_config["base_url"]
     assert bfla_report["total_tests"] == 3
@@ -140,10 +170,127 @@ def test_main_reports(config, tmp_path, capsys):
         "failed": 1,
         "bfla_findings": 1,
     }
-    assert bfla_report["test_results"] == bfla_results
+
+    assert bfla_report["test_results"] == [
+        bfla_results[0],
+        bfla_results[1],
+        {
+            **bfla_results[2],
+            "likelihood": 4,
+            "impact": 5,
+            "risk_score": 20,
+            "severity": "CRITICAL",
+        },
+    ]
 
     output = capsys.readouterr().out
 
     assert "API is reachable." in output
     assert "BOLA findings: 1" in output
     assert "BFLA findings: 1" in output
+
+    combined_path = (
+        tmp_path / "reports" / "combined-results.json"
+    )
+
+    assert combined_path.exists()
+
+    combined_report = json.loads(
+        combined_path.read_text(encoding="utf-8")
+    )
+
+    assert combined_report["target"] == config["base_url"]
+    assert combined_report["scan_mode"] == "all"
+    assert combined_report["total_tests"] == 6
+
+    assert combined_report["summary"] == {
+        "passed": 2,
+        "failed": 2,
+        "total_findings": 2,
+        "bola_findings": 1,
+        "bfla_findings": 1,
+    }
+
+    assert combined_report["severity_summary"] == {
+        "LOW": 0,
+        "MEDIUM": 0,
+        "HIGH": 1,
+        "CRITICAL": 1,
+    }
+
+    assert combined_report["test_results"] == (
+        bola_report["test_results"]
+        + bfla_report["test_results"]
+    )
+
+@pytest.mark.parametrize(
+    "mode,expected_bola,expected_bfla",
+    [
+        ("bola", 1, 0),
+        ("bfla", 0, 1),
+        ("all", 1, 1),
+    ],
+)
+def test_main_scan_modes(
+    config,
+    tmp_path,
+    mode,
+    expected_bola,
+    expected_bfla,
+):
+    bola_report = {
+        "target": config["base_url"],
+        "total_tests": 0,
+        "summary": {
+            "passed": 0,
+            "failed": 0,
+            "bola_findings": 0,
+        },
+        "test_results": [],
+    }
+
+    bfla_report = {
+        "target": config["base_url"],
+        "total_tests": 0,
+        "summary": {
+            "passed": 0,
+            "failed": 0,
+            "bfla_findings": 0,
+        },
+        "test_results": [],
+    }
+    with patch(
+        "scanner.main.load_config",
+        return_value=config,
+    ) as bola_config_mock, \
+         patch(
+             "scanner.main.load_bfla_config",
+             return_value=config,
+         ) as bfla_config_mock, \
+         patch(
+             "scanner.main.check_api_connection",
+             return_value=401,
+         ), \
+         patch(
+             "scanner.main.os.getenv",
+             return_value=None,
+         ), \
+         patch(
+             "scanner.main.run_bola_scan",
+             return_value=bola_report,
+         ) as bola_mock, \
+         patch(
+             "scanner.main.run_bfla_scan",
+             return_value=bfla_report,
+         ) as bfla_mock:
+
+        main([
+            "--mode", mode,
+            "--output-dir", str(tmp_path),
+        ])
+
+    assert bola_mock.call_count == expected_bola
+    assert bfla_mock.call_count == expected_bfla
+
+    assert bola_config_mock.call_count == expected_bola
+    assert bfla_config_mock.call_count == expected_bfla
