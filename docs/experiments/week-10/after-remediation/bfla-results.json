@@ -1,0 +1,91 @@
+{
+    "target": "http://localhost:8000",
+    "total_tests": 10,
+    "summary": {
+        "passed": 10,
+        "failed": 0,
+        "bfla_findings": 0
+    },
+    "test_results": [
+        {
+            "test_id": "BFLA-01",
+            "actor": "alice",
+            "endpoint": "secure",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-02",
+            "actor": "bob",
+            "endpoint": "secure",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-03",
+            "actor": "admin",
+            "endpoint": "secure",
+            "expected_status": 200,
+            "actual_status": 200,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-04",
+            "actor": "alice",
+            "endpoint": "vulnerable",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-05",
+            "actor": "bob",
+            "endpoint": "vulnerable",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-06",
+            "actor": "admin",
+            "endpoint": "vulnerable",
+            "expected_status": 200,
+            "actual_status": 200,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-07",
+            "actor": "unauthenticated",
+            "endpoint": "vulnerable",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-08",
+            "actor": "unauthenticated",
+            "endpoint": "secure",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-09",
+            "actor": "invalid_token",
+            "endpoint": "secure",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-10",
+            "actor": "invalid_token",
+            "endpoint": "vulnerable",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        }
+    ]
+}

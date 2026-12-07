@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>REST API Security Report</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 32px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            background: #172334;
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit, minmax(150px, 1fr)
+            );
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px #00000010;
+        }
+
+        .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #172334;
+            color: white;
+        }
+
+        .critical {
+            color: #b91c1c;
+            font-weight: bold;
+        }
+
+        .high {
+            color: #c2410c;
+            font-weight: bold;
+        }
+
+        .medium {
+            color: #a16207;
+            font-weight: bold;
+        }
+
+        .low, .passed {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        footer {
+            margin-top: 32px;
+            color: #64748b;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <h1>REST API Security Report</h1>
+        <p>Target: http://localhost:8000</p>
+        <p>Scan mode: ALL</p>
+    </header>
+
+    <div class="cards">
+        <div class="card">
+            Total tests
+            <div class="number">19</div>
+        </div>
+
+        <div class="card">
+            Passed
+            <div class="number passed">15</div>
+        </div>
+
+        <div class="card">
+            Failed
+            <div class="number">0</div>
+        </div>
+
+        <div class="card">
+            Findings
+            <div class="number critical">
+                4
+            </div>
+        </div>
+    </div>
+
+    <h2>Risk Distribution</h2>
+
+    <div class="cards">
+        <div class="card low">
+            LOW
+            <div class="number">0</div>
+        </div>
+
+        <div class="card medium">
+            MEDIUM
+            <div class="number">0</div>
+        </div>
+
+        <div class="card high">
+            HIGH
+            <div class="number">2</div>
+        </div>
+
+        <div class="card critical">
+            CRITICAL
+            <div class="number">2</div>
+        </div>
+    </div>
+
+    <h2>Detected Findings</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Test ID</th>
+                    <th>Actor</th>
+                    <th>Likelihood</th>
+                    <th>Impact</th>
+                    <th>Risk Score</th>
+                    <th>Severity</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+            <tr>
+                <td>BFLA-04</td>
+                <td>alice</td>
+                <td>4</td>
+                <td>5</td>
+                <td>20</td>
+                <td class="critical">CRITICAL</td>
+            </tr>
+        
+            <tr>
+                <td>BFLA-05</td>
+                <td>bob</td>
+                <td>4</td>
+                <td>5</td>
+                <td>20</td>
+                <td class="critical">CRITICAL</td>
+            </tr>
+        
+            <tr>
+                <td>BOLA-06</td>
+                <td>alice</td>
+                <td>4</td>
+                <td>4</td>
+                <td>16</td>
+                <td class="high">HIGH</td>
+            </tr>
+        
+            <tr>
+                <td>BOLA-07</td>
+                <td>bob</td>
+                <td>4</td>
+                <td>4</td>
+                <td>16</td>
+                <td class="high">HIGH</td>
+            </tr>
+        
+            </tbody>
+        </table>
+    </div>
+
+    <footer>
+        <p>REST API Access Control Scanner</p>
+        <p>Risk scores are based on a heuristic assessment model.</p>
+        <p>Findings represent detection scenarios,
+           not necessarily unique vulnerabilities.</p>
+    </footer>
+
+</div>
+</body>
+</html>

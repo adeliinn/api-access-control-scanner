@@ -1,0 +1,101 @@
+{
+    "target": "http://localhost:8000",
+    "total_tests": 9,
+    "summary": {
+        "passed": 9,
+        "failed": 0,
+        "bola_findings": 0
+    },
+    "test_results": [
+        {
+            "test_id": "BOLA-02",
+            "actor": "alice",
+            "resource_owner": "bob",
+            "order_id": 3,
+            "endpoint": "secure",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-03",
+            "actor": "bob",
+            "resource_owner": "alice",
+            "order_id": 1,
+            "endpoint": "secure",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-04",
+            "actor": "admin",
+            "resource_owner": "bob",
+            "order_id": 3,
+            "endpoint": "secure",
+            "expected_status": 200,
+            "actual_status": 200,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-06",
+            "actor": "alice",
+            "resource_owner": "bob",
+            "order_id": 3,
+            "endpoint": "vulnerable",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-07",
+            "actor": "bob",
+            "resource_owner": "alice",
+            "order_id": 1,
+            "endpoint": "vulnerable",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-08",
+            "actor": "unauthenticated",
+            "resource_owner": "alice",
+            "order_id": 1,
+            "endpoint": "secure",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-09",
+            "actor": "unauthenticated",
+            "resource_owner": "bob",
+            "order_id": 3,
+            "endpoint": "vulnerable",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-10",
+            "actor": "invalid_token",
+            "resource_owner": "alice",
+            "order_id": 1,
+            "endpoint": "secure",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-11",
+            "actor": "invalid_token",
+            "resource_owner": "bob",
+            "order_id": 3,
+            "endpoint": "vulnerable",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        }
+    ]
+}

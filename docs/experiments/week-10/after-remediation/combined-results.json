@@ -1,0 +1,190 @@
+{
+    "target": "http://localhost:8000",
+    "scan_mode": "all",
+    "total_tests": 19,
+    "summary": {
+        "passed": 19,
+        "failed": 0,
+        "total_findings": 0,
+        "bola_findings": 0,
+        "bfla_findings": 0
+    },
+    "severity_summary": {
+        "LOW": 0,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+    },
+    "test_results": [
+        {
+            "test_id": "BOLA-02",
+            "actor": "alice",
+            "resource_owner": "bob",
+            "order_id": 3,
+            "endpoint": "secure",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-03",
+            "actor": "bob",
+            "resource_owner": "alice",
+            "order_id": 1,
+            "endpoint": "secure",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-04",
+            "actor": "admin",
+            "resource_owner": "bob",
+            "order_id": 3,
+            "endpoint": "secure",
+            "expected_status": 200,
+            "actual_status": 200,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-06",
+            "actor": "alice",
+            "resource_owner": "bob",
+            "order_id": 3,
+            "endpoint": "vulnerable",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-07",
+            "actor": "bob",
+            "resource_owner": "alice",
+            "order_id": 1,
+            "endpoint": "vulnerable",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-08",
+            "actor": "unauthenticated",
+            "resource_owner": "alice",
+            "order_id": 1,
+            "endpoint": "secure",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-09",
+            "actor": "unauthenticated",
+            "resource_owner": "bob",
+            "order_id": 3,
+            "endpoint": "vulnerable",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-10",
+            "actor": "invalid_token",
+            "resource_owner": "alice",
+            "order_id": 1,
+            "endpoint": "secure",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BOLA-11",
+            "actor": "invalid_token",
+            "resource_owner": "bob",
+            "order_id": 3,
+            "endpoint": "vulnerable",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-01",
+            "actor": "alice",
+            "endpoint": "secure",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-02",
+            "actor": "bob",
+            "endpoint": "secure",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-03",
+            "actor": "admin",
+            "endpoint": "secure",
+            "expected_status": 200,
+            "actual_status": 200,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-04",
+            "actor": "alice",
+            "endpoint": "vulnerable",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-05",
+            "actor": "bob",
+            "endpoint": "vulnerable",
+            "expected_status": 403,
+            "actual_status": 403,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-06",
+            "actor": "admin",
+            "endpoint": "vulnerable",
+            "expected_status": 200,
+            "actual_status": 200,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-07",
+            "actor": "unauthenticated",
+            "endpoint": "vulnerable",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-08",
+            "actor": "unauthenticated",
+            "endpoint": "secure",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-09",
+            "actor": "invalid_token",
+            "endpoint": "secure",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        },
+        {
+            "test_id": "BFLA-10",
+            "actor": "invalid_token",
+            "endpoint": "vulnerable",
+            "expected_status": 401,
+            "actual_status": 401,
+            "result": "PASS"
+        }
+    ]
+}

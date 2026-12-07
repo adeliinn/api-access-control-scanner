@@ -1,0 +1,7 @@
+method,run,execution_time_seconds,measurement_type
+automated,1,0.57,measured
+automated,2,0.32,measured
+automated,3,0.32,measured
+automated,4,0.32,measured
+automated,5,0.32,measured
+manual,1,720,approximate
