@@ -45,15 +45,13 @@
       "id": "BFLA-04",
       "actor": "alice",
       "endpoint": "vulnerable",
-      "expected_status": 200,
-      "expected_finding": "BFLA"
+      "expected_status": 403
     },
     {
       "id": "BFLA-05",
       "actor": "bob",
       "endpoint": "vulnerable",
-      "expected_status": 200,
-      "expected_finding": "BFLA"
+      "expected_status": 403
     },
     {
       "id": "BFLA-06",

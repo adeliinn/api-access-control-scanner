@@ -53,16 +53,14 @@
       "actor": "alice",
       "resource_owner": "bob",
       "endpoint": "vulnerable",
-      "expected_status": 200,
-      "expected_finding": "BOLA"
+      "expected_status": 403
     },
     {
       "id": "BOLA-07",
       "actor": "bob",
       "resource_owner": "alice",
       "endpoint": "vulnerable",
-      "expected_status": 200,
-      "expected_finding": "BOLA"
+      "expected_status": 403
     },
     {
       "id": "BOLA-08",

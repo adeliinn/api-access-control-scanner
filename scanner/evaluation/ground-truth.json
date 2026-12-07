@@ -1,0 +1,126 @@
+{
+  "dataset_name": "REST API Access Control Evaluation Dataset",
+  "version": "1.0",
+  "baseline_commit": "0d5796f",
+  "labeling_method": "Source code analysis and access control policy verification",
+  "label_definition": {
+    "0": "No access control violation in the scenario",
+    "1": "Access control violation in the scenario"
+  },
+  "test_cases": [
+    {
+      "test_id": "BOLA-02",
+      "type": "BOLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BOLA-03",
+      "type": "BOLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BOLA-04",
+      "type": "BOLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BOLA-06",
+      "type": "BOLA",
+      "before_remediation": 1,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BOLA-07",
+      "type": "BOLA",
+      "before_remediation": 1,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BOLA-08",
+      "type": "BOLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BOLA-09",
+      "type": "BOLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BOLA-10",
+      "type": "BOLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BOLA-11",
+      "type": "BOLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BFLA-01",
+      "type": "BFLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BFLA-02",
+      "type": "BFLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BFLA-03",
+      "type": "BFLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BFLA-04",
+      "type": "BFLA",
+      "before_remediation": 1,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BFLA-05",
+      "type": "BFLA",
+      "before_remediation": 1,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BFLA-06",
+      "type": "BFLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BFLA-07",
+      "type": "BFLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BFLA-08",
+      "type": "BFLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BFLA-09",
+      "type": "BFLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    },
+    {
+      "test_id": "BFLA-10",
+      "type": "BFLA",
+      "before_remediation": 0,
+      "after_remediation": 0
+    }
+  ]
+}
